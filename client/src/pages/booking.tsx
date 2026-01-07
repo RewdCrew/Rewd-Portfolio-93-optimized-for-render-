@@ -95,7 +95,12 @@ export default function BookingPage() {
     
     setPromoValidating(true);
     try {
-      const response = await apiRequest('POST', '/api/promo-codes/validate', { code });
+      const response = await fetch('/api/promo-codes/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+        credentials: 'include',
+      });
       const result = await response.json();
       if (result.valid) {
         setPromoDiscount(result.discountPercent);
@@ -103,12 +108,13 @@ export default function BookingPage() {
         setPromoValid(true);
       } else {
         setPromoDiscount(0);
-        setPromoMessage(result.message);
+        setPromoMessage(result.message || 'Invalid promo code');
         setPromoValid(false);
       }
-    } catch {
+    } catch (err) {
+      console.error('Promo code validation error:', err);
       setPromoDiscount(0);
-      setPromoMessage('Failed to validate promo code');
+      setPromoMessage('Unable to validate promo code. Please try again.');
       setPromoValid(false);
     }
     setPromoValidating(false);
